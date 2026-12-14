@@ -1,0 +1,20 @@
+﻿# Python & Virtual Environments
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+
+# Mobile App Dependencies & Builds
+mobile-app/node_modules/
+mobile-app/.expo/
+mobile-app/dist/
+
+# Large Training Datasets & Temporary Logs
+datasets/
+runs/
+incidents/
+*.db
+*.sqlite3
+.DS_Store
+Thumbs.db

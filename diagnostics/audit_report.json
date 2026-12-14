@@ -1,0 +1,295 @@
+{
+  "generated_at": "2026-12-14T17:37:05.904036+00:00",
+  "models": [
+    {
+      "name": "yolov8n (General Object)",
+      "role": "Required",
+      "path": "models\\yolov8n.pt",
+      "exists": true,
+      "loaded": true,
+      "file_size_mb": 6.25,
+      "task": "detect",
+      "imgsz": 640,
+      "parameters": 3157200,
+      "classes": {
+        "0": "person",
+        "1": "bicycle",
+        "2": "car",
+        "3": "motorcycle",
+        "4": "airplane",
+        "5": "bus",
+        "6": "train",
+        "7": "truck",
+        "8": "boat",
+        "9": "traffic light",
+        "10": "fire hydrant",
+        "11": "stop sign",
+        "12": "parking meter",
+        "13": "bench",
+        "14": "bird",
+        "15": "cat",
+        "16": "dog",
+        "17": "horse",
+        "18": "sheep",
+        "19": "cow",
+        "20": "elephant",
+        "21": "bear",
+        "22": "zebra",
+        "23": "giraffe",
+        "24": "backpack",
+        "25": "umbrella",
+        "26": "handbag",
+        "27": "tie",
+        "28": "suitcase",
+        "29": "frisbee",
+        "30": "skis",
+        "31": "snowboard",
+        "32": "sports ball",
+        "33": "kite",
+        "34": "baseball bat",
+        "35": "baseball glove",
+        "36": "skateboard",
+        "37": "surfboard",
+        "38": "tennis racket",
+        "39": "bottle",
+        "40": "wine glass",
+        "41": "cup",
+        "42": "fork",
+        "43": "knife",
+        "44": "spoon",
+        "45": "bowl",
+        "46": "banana",
+        "47": "apple",
+        "48": "sandwich",
+        "49": "orange",
+        "50": "broccoli",
+        "51": "carrot",
+        "52": "hot dog",
+        "53": "pizza",
+        "54": "donut",
+        "55": "cake",
+        "56": "chair",
+        "57": "couch",
+        "58": "potted plant",
+        "59": "bed",
+        "60": "dining table",
+        "61": "toilet",
+        "62": "tv",
+        "63": "laptop",
+        "64": "mouse",
+        "65": "remote",
+        "66": "keyboard",
+        "67": "cell phone",
+        "68": "microwave",
+        "69": "oven",
+        "70": "toaster",
+        "71": "sink",
+        "72": "refrigerator",
+        "73": "book",
+        "74": "clock",
+        "75": "vase",
+        "76": "scissors",
+        "77": "teddy bear",
+        "78": "hair drier",
+        "79": "toothbrush"
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "fire.pt (Fire & Smoke)",
+      "role": "Custom Hazard",
+      "path": "models\\fire.pt",
+      "exists": true,
+      "loaded": true,
+      "file_size_mb": 6.16,
+      "task": "detect",
+      "imgsz": 320,
+      "parameters": 3138246,
+      "classes": {
+        "0": "fire",
+        "1": "smoke"
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "accident.pt (Collision)",
+      "role": "Custom Hazard",
+      "path": "models\\accident.pt",
+      "exists": true,
+      "loaded": true,
+      "file_size_mb": 6.16,
+      "task": "detect",
+      "imgsz": 320,
+      "parameters": 3138246,
+      "classes": {
+        "0": "accident",
+        "1": "non_accident"
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "flood.pt (Flood Risk)",
+      "role": "Custom Classifier",
+      "path": "models\\flood.pt",
+      "exists": true,
+      "loaded": true,
+      "file_size_mb": 2.83,
+      "task": "classify",
+      "imgsz": 224,
+      "parameters": 1440850,
+      "classes": {
+        "0": "flooded",
+        "1": "non_flooded"
+      },
+      "status": "PASS"
+    }
+  ],
+  "training": {
+    "dataset_yamls": [
+      "datasets\\accident\\data.yaml",
+      "datasets\\fire\\data.yaml"
+    ],
+    "args_files": [
+      "runs\\classify\\flood_cls\\args.yaml",
+      "runs\\detect\\accident_det\\args.yaml",
+      "runs\\detect\\fire_det\\args.yaml"
+    ],
+    "confusion_matrices": [
+      "runs\\classify\\flood_cls\\confusion_matrix.png",
+      "runs\\classify\\val\\confusion_matrix.png",
+      "runs\\detect\\accident_det\\confusion_matrix.png",
+      "runs\\detect\\fire_det\\confusion_matrix.png",
+      "runs\\detect\\val\\confusion_matrix.png",
+      "runs\\detect\\val-2\\confusion_matrix.png"
+    ],
+    "training_runs": [
+      {
+        "task_type": "classification",
+        "epochs": 8,
+        "epoch_1": {
+          "train/loss": 0.39415,
+          "val/loss": 0.19294
+        },
+        "epoch_final": {
+          "train/loss": 0.08533,
+          "val/loss": 0.18685,
+          "accuracy_top1": 0.92056,
+          "accuracy_top5": 1.0
+        },
+        "verdict": "Mild Overfitting Watch",
+        "notes": "Validation Top-1 accuracy is strong (92.1%), while train/loss dropped to 0.0853 and val/loss plateaued at 0.1868 (best 0.1672). NetraAI compensates with bottom-50% ground ROI cropping, a 40% noise floor, and 5-frame persistence.",
+        "run_name": "flood_cls",
+        "results_csv": "runs\\classify\\flood_cls\\results.csv"
+      },
+      {
+        "task_type": "detection",
+        "epochs": 8,
+        "epoch_1": {
+          "train/box_loss": 1.44428,
+          "train/cls_loss": 2.29921,
+          "val/box_loss": 1.5657,
+          "val/cls_loss": 2.12222
+        },
+        "epoch_final": {
+          "train/box_loss": 1.02639,
+          "train/cls_loss": 0.95587,
+          "val/box_loss": 1.18546,
+          "val/cls_loss": 1.20149,
+          "precision": 0.60359,
+          "recall": 0.57883,
+          "mAP50": 0.56641,
+          "mAP50-95": 0.3796
+        },
+        "verdict": "Healthy Fit",
+        "notes": "Training and validation losses converged downward together with improving mAP50 and balanced Precision/Recall.",
+        "run_name": "accident_det",
+        "results_csv": "runs\\detect\\accident_det\\results.csv"
+      },
+      {
+        "task_type": "detection",
+        "epochs": 8,
+        "epoch_1": {
+          "train/box_loss": 1.79717,
+          "train/cls_loss": 3.02028,
+          "val/box_loss": 2.261,
+          "val/cls_loss": 4.23829
+        },
+        "epoch_final": {
+          "train/box_loss": 1.55785,
+          "train/cls_loss": 1.62329,
+          "val/box_loss": 1.90442,
+          "val/cls_loss": 1.90663,
+          "precision": 0.63665,
+          "recall": 0.39613,
+          "mAP50": 0.4391,
+          "mAP50-95": 0.20271
+        },
+        "verdict": "Underfitting / Early Stop",
+        "notes": "Final validation mAP50 is 0.439 (< 0.50) after 8 epochs; both training and validation losses were still dropping, indicating more training epochs would improve recall/mAP.",
+        "run_name": "fire_det",
+        "results_csv": "runs\\detect\\fire_det\\results.csv"
+      }
+    ],
+    "validation_runs": [],
+    "validation_note": "Fast mode active (dataset YAMLs detected). Run `python diagnostics/model_health_audit.py --run-val` to execute Ultralytics model.val()."
+  },
+  "stress_tests": {
+    "total": 6,
+    "passed": 6,
+    "tests": [
+      {
+        "name": "Indoor Wall & Window Glare Guardrail",
+        "frames_tested": 6,
+        "passed": true,
+        "details": "Reported max Flood Risk=0%, false alerts=0 across 6 indoor/glare frames."
+      },
+      {
+        "name": "Crowd Demo & Zero-Vehicle Accident Suppression",
+        "frames_tested": 20,
+        "passed": true,
+        "details": "Peak people=9 (crowd_triggered=True), zero-vehicle frames=20, false accident alerts=0."
+      },
+      {
+        "name": "Fire/Smoke Detection & 3-Frame Persistence",
+        "frames_tested": 35,
+        "passed": true,
+        "details": "Confirmed=True, peak fire/smoke conf=0.82 (threshold 0.50, streak>=3)."
+      },
+      {
+        "name": "Single-Frame Flicker Suppression",
+        "frames_tested": 1,
+        "passed": true,
+        "details": "Single fire frame fired alert=False (expected False before 3-frame streak)."
+      },
+      {
+        "name": "Traffic Accident Demo & Vehicle Overlap Verification",
+        "frames_tested": 200,
+        "passed": true,
+        "details": "Confirmed=True, peak conf=0.95, max vehicles=8 (threshold 0.80, streak>=4)."
+      },
+      {
+        "name": "Flood Demo Ground-ROI & 5-Frame Persistence",
+        "frames_tested": 45,
+        "passed": true,
+        "details": "Confirmed=True, peak ground-ROI risk=96% (threshold 75%, streak>=5)."
+      }
+    ]
+  },
+  "benchmark": {
+    "hardware": "Intel64 Family 6 Model 140 Stepping 2, GenuineIntel (Windows 10)",
+    "all_four_models": {
+      "frames": 30,
+      "avg_ms": 70.1,
+      "p95_ms": 77.91,
+      "effective_fps": 14.27,
+      "meets_10fps_target": true
+    },
+    "webcam_mode_fire_crowd": {
+      "frames": 30,
+      "avg_ms": 60.34,
+      "p95_ms": 69.48,
+      "effective_fps": 16.57,
+      "meets_10fps_target": true
+    }
+  }
+}

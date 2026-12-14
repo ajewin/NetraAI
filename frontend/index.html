@@ -1,0 +1,1819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NetraAI — Incident Surveillance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg-workspace: #f4f4f5;
+      --bg-card: #ffffff;
+      --bg-subtle: #fafafa;
+      --border: #e4e4e7;
+      --border-strong: #d4d4d8;
+      --text: #18181b;
+      --text-secondary: #52525b;
+      --text-muted: #71717a;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: #eef2ff;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --success: #15803d;
+      --success-soft: #f0fdf4;
+      --success-border: #bbf7d0;
+      --warning: #b45309;
+      --warning-soft: #fffbeb;
+      --warning-border: #fde68a;
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-workspace);
+      color: var(--text);
+      line-height: 1.5;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Sticky 72px Top Navigation Bar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: 72px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .navbar-inner {
+      max-width: 1240px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .wordmark-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      text-align: left;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      line-height: 1;
+    }
+
+    .wordmark-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #18181b;
+    }
+
+    .wordmark-title span {
+      color: var(--accent);
+    }
+
+    .wordmark-sub {
+      margin-top: 4px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: #71717a;
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      padding: 6px 0;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--text);
+    }
+
+    .nav-link.active {
+      color: var(--accent);
+      font-weight: 600;
+      border-bottom-color: var(--accent);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .operator-chip {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      padding: 6px 10px;
+      background: var(--bg-workspace);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--bg-workspace);
+      border-color: var(--border-strong);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-dark {
+      background: #18181b;
+      border-color: #18181b;
+      color: #ffffff;
+    }
+
+    .btn-dark:hover {
+      background: #27272a;
+      border-color: #27272a;
+    }
+
+    .btn-danger-outline {
+      border-color: var(--danger-border);
+      color: var(--danger);
+      background: #ffffff;
+    }
+
+    .btn-danger-outline:hover {
+      background: var(--danger-soft);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 12px;
+    }
+
+    /* Breadcrumb Bar */
+    .breadcrumb-bar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
+    }
+
+    .breadcrumb-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .breadcrumb-path strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .connection-indicator {
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    /* Main Workspace */
+    .workspace {
+      padding: 28px 0 64px;
+    }
+
+    .page-section {
+      display: none;
+    }
+
+    .page-section.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card-body {
+      padding: 20px;
+    }
+
+    /* Feedback & Live Alert Banners */
+    .notice-bar {
+      display: none;
+      margin-bottom: 18px;
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: #ffffff;
+    }
+
+    .notice-bar.error {
+      display: block;
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+
+    .notice-bar.info {
+      display: block;
+      background: var(--accent-soft);
+      border-color: #c7d2fe;
+      color: var(--accent-hover);
+    }
+
+    .live-alert-slide {
+      display: none;
+      margin-bottom: 16px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      background: #18181b;
+      color: #ffffff;
+      border: 1px solid #27272a;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .live-alert-slide.open {
+      display: flex;
+    }
+
+    .live-alert-meta {
+      font-size: 13px;
+      color: #d4d4d8;
+      margin-top: 2px;
+    }
+
+    /* Home Page */
+    .hero-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 44px 40px;
+      margin-bottom: 24px;
+    }
+
+    .hero-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .hero-headline {
+      font-size: clamp(30px, 4vw, 44px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      color: var(--text);
+      max-width: 780px;
+      margin-bottom: 14px;
+    }
+
+    .hero-subtitle {
+      font-size: 16px;
+      color: var(--text-secondary);
+      max-width: 680px;
+      margin-bottom: 26px;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    @media (max-width: 960px) {
+      .grid-4, .grid-3, .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .navbar {
+        height: auto;
+        padding: 12px 0;
+      }
+      .navbar-inner {
+        flex-wrap: wrap;
+      }
+      .nav-links {
+        gap: 16px;
+      }
+    }
+
+    .capability-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .capability-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .capability-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .capability-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* Live Monitor */
+    .monitor-frame {
+      position: relative;
+      background: #18181b;
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .monitor-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .corner-tag {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: rgba(24, 24, 27, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #f4f4f5;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .corner-tag.live {
+      background: rgba(79, 70, 229, 0.92);
+      border-color: rgba(199, 210, 254, 0.45);
+      color: #ffffff;
+    }
+
+    .telemetry-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      border-top: 1px solid var(--border);
+      background: var(--bg-subtle);
+    }
+
+    @media (max-width: 720px) {
+      .telemetry-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .telemetry-cell {
+      padding: 12px 16px;
+      border-right: 1px solid var(--border);
+    }
+
+    .telemetry-cell:last-child {
+      border-right: none;
+    }
+
+    .telemetry-key {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .telemetry-val {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .source-controls {
+      padding: 16px 20px;
+      border-top: 1px solid var(--border);
+      background: #ffffff;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .source-btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .source-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .phone-connect-inline {
+      display: none;
+      padding: 16px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-subtle);
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .phone-connect-inline.open {
+      display: flex;
+    }
+
+    .input {
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .input:focus {
+      border-color: var(--accent);
+    }
+
+    /* Detections Page */
+    .detector-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .detector-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .switch-btn {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-workspace);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .switch-btn.on {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .slider-panel {
+      margin-top: 20px;
+      padding: 20px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    /* Incident Log Table */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: #18181b;
+      border-color: #18181b;
+      color: #ffffff;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    thead th {
+      padding: 12px 16px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    tbody tr:hover {
+      background: #fafafa;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border: 1px solid var(--border);
+      background: var(--bg-workspace);
+      color: var(--text);
+    }
+
+    .tag-fire { background: var(--danger-soft); border-color: var(--danger-border); color: var(--danger); }
+    .tag-crowd { background: var(--warning-soft); border-color: var(--warning-border); color: var(--warning); }
+    .tag-accident { background: var(--danger-soft); border-color: var(--danger-border); color: var(--danger); }
+    .tag-flood { background: var(--accent-soft); border-color: #c7d2fe; color: var(--accent); }
+    .tag-confirmed { background: var(--success-soft); border-color: var(--success-border); color: var(--success); }
+    .tag-false { background: var(--bg-workspace); border-color: var(--border); color: var(--text-muted); }
+    .tag-unreviewed { background: var(--warning-soft); border-color: var(--warning-border); color: var(--warning); }
+
+    .thumb-btn {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0;
+      background: #18181b;
+      width: 84px;
+      height: 50px;
+      overflow: hidden;
+      cursor: zoom-in;
+      display: inline-block;
+    }
+
+    .thumb-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Mobile Connect QR Cards */
+    .qr-box {
+      padding: 16px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: inline-flex;
+      margin: 14px 0;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 24, 27, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 440px;
+      overflow: hidden;
+    }
+
+    .modal-card.wide {
+      max-width: 920px;
+    }
+
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-body {
+      padding: 20px;
+    }
+
+    .form-field {
+      margin-bottom: 14px;
+    }
+
+    .form-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .form-field input {
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky 72px Navigation Bar -->
+  <header class="navbar">
+    <div class="navbar-inner">
+      <button class="wordmark-btn" type="button" data-nav="home">
+        <span class="wordmark-title">Netra<span>AI</span></span>
+        <span class="wordmark-sub">INCIDENT SURVEILLANCE</span>
+      </button>
+
+      <nav class="nav-links" aria-label="Primary">
+        <button class="nav-link active" type="button" data-nav="home">Home</button>
+        <button class="nav-link" type="button" data-nav="monitor">Live Monitor</button>
+        <button class="nav-link" type="button" data-nav="detections">Detections</button>
+        <button class="nav-link" type="button" data-nav="incidents">Incident Log</button>
+        <button class="nav-link" type="button" data-nav="mobile">Mobile Connect</button>
+        <button class="nav-link" type="button" data-nav="about">About</button>
+      </nav>
+
+      <div class="nav-actions">
+        <span class="operator-chip" id="nav-operator-chip" style="display:none;"></span>
+        <button class="btn btn-primary" id="nav-auth-btn" type="button">Sign In</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Breadcrumb Bar -->
+  <div class="breadcrumb-bar">
+    <div class="breadcrumb-inner">
+      <div class="breadcrumb-path">
+        Home &raquo; <strong id="breadcrumb-current">Overview</strong>
+      </div>
+      <div class="connection-indicator" id="backend-status-text">System Ready</div>
+    </div>
+  </div>
+
+  <main class="workspace">
+    <div class="container">
+      <div id="notice-bar" class="notice-bar" role="status"></div>
+
+      <!-- Page 1: Home -->
+      <section id="page-home" class="page-section active">
+        <div class="hero-card">
+          <div class="hero-kicker">AI FOR EXISTING CAMERAS</div>
+          <h1 class="hero-headline">Real-Time AI Incident Surveillance for Existing Cameras.</h1>
+          <p class="hero-subtitle">
+            NetraAI transforms standard CCTV feeds, laptop webcams, and mobile phone cameras into an automated monitoring console that detects fire, crowd surges, traffic collisions, and flooding with instant operator verification.
+          </p>
+          <div class="hero-cta-row">
+            <button class="btn btn-primary" type="button" data-nav="monitor">Open Live Console</button>
+            <button class="btn" type="button" data-nav="mobile">Connect Mobile Camera</button>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <article class="capability-card">
+            <div class="capability-label">Thermal &amp; Visual</div>
+            <div class="capability-title">Fire &amp; Smoke</div>
+            <p class="capability-desc">Detects early flame and smoke plumes across multi-frame windows before escalation.</p>
+          </article>
+          <article class="capability-card">
+            <div class="capability-label">Occupancy</div>
+            <div class="capability-title">Crowd Density</div>
+            <p class="capability-desc">Tracks real-time pedestrian counts against a configurable safety threshold.</p>
+          </article>
+          <article class="capability-card">
+            <div class="capability-label">Roadway Safety</div>
+            <div class="capability-title">Traffic Collision</div>
+            <p class="capability-desc">Verifies vehicle collisions with spatial vehicle overlap and 4-frame persistence.</p>
+          </article>
+          <article class="capability-card">
+            <div class="capability-label">Ground Plane ROI</div>
+            <div class="capability-title">Flood Risk</div>
+            <p class="capability-desc">Analyzes the lower floor/road region with glare suppression and a 40% noise floor.</p>
+          </article>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Operational Workflow</span>
+          </div>
+          <div class="card-body">
+            <div class="grid-3">
+              <div>
+                <div class="capability-label">Step 01</div>
+                <div class="capability-title">Connect Camera Source</div>
+                <p class="capability-desc">Attach a local webcam, RTSP CCTV stream, demo feed, or the NetraAI mobile app over Wi-Fi.</p>
+              </div>
+              <div>
+                <div class="capability-label">Step 02</div>
+                <div class="capability-title">Real-Time AI Inference</div>
+                <p class="capability-desc">YOLO detectors evaluate active rules with multi-frame confirmation and 30s cooldowns.</p>
+              </div>
+              <div>
+                <div class="capability-label">Step 03</div>
+                <div class="capability-title">Verify &amp; Audit Alerts</div>
+                <p class="capability-desc">Operators review captured evidence snapshots and mark incidents as Confirmed or False Alarm.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Page 2: Live Monitor -->
+      <section id="page-monitor" class="page-section">
+        <div id="live-alert-slide" class="live-alert-slide">
+          <div>
+            <strong id="live-alert-title">INCIDENT DETECTED</strong>
+            <div class="live-alert-meta" id="live-alert-meta"></div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-sm" type="button" data-nav="incidents">Review in Log</button>
+            <button class="btn btn-sm btn-dark" id="btn-dismiss-live-alert" type="button">Dismiss</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Live Surveillance Feed</span>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <button class="btn btn-sm" id="btn-test-alert" type="button">Trigger Test Alert</button>
+              <button class="btn btn-sm btn-dark" id="btn-stop-feed" type="button" disabled>Stop Feed</button>
+            </div>
+          </div>
+
+          <div class="monitor-frame">
+            <img id="live-feed-img" src="/api/stream/feed" alt="NetraAI live surveillance stream" />
+            <div class="corner-tag" id="monitor-corner-tag">CAM-01 · IDLE</div>
+          </div>
+
+          <div class="telemetry-strip">
+            <div class="telemetry-cell">
+              <div class="telemetry-key">Source</div>
+              <div class="telemetry-val" id="tel-source">Idle</div>
+            </div>
+            <div class="telemetry-cell">
+              <div class="telemetry-key">People</div>
+              <div class="telemetry-val num" id="tel-people">0</div>
+            </div>
+            <div class="telemetry-cell">
+              <div class="telemetry-key">Vehicles</div>
+              <div class="telemetry-val num" id="tel-vehicles">0</div>
+            </div>
+            <div class="telemetry-cell">
+              <div class="telemetry-key">FPS</div>
+              <div class="telemetry-val num" id="tel-fps">0.0</div>
+            </div>
+            <div class="telemetry-cell">
+              <div class="telemetry-key">Flood Risk</div>
+              <div class="telemetry-val num" id="tel-flood">0%</div>
+            </div>
+          </div>
+
+          <div class="source-controls">
+            <div class="source-btn-group" id="source-btn-group">
+              <button class="btn source-btn" data-source="0" data-label="Camera 01 — Local Webcam" type="button">Local Webcam</button>
+              <button class="btn source-btn" id="btn-phone-cctv-toggle" type="button">Phone CCTV</button>
+              <button class="btn source-btn" data-source="test_videos/fire.mp4" data-label="Fire Feed" type="button">Fire Feed</button>
+              <button class="btn source-btn" data-source="test_videos/crowd.mp4" data-label="Crowd Feed" type="button">Crowd Feed</button>
+              <button class="btn source-btn" id="btn-traffic-feed" data-source="test_videos/accident_demo.mp4" data-label="Traffic Feed" type="button" style="display:none;">Traffic Feed</button>
+              <button class="btn source-btn" id="btn-flood-feed" data-source="test_videos/flood_demo.mp4" data-label="Flood Feed" type="button" style="display:none;">Flood Feed</button>
+            </div>
+          </div>
+
+          <div class="phone-connect-inline" id="phone-connect-inline">
+            <input
+              type="text"
+              id="phone-ip-input"
+              class="input"
+              style="flex:1; min-width:240px;"
+              placeholder="Enter Phone IP or RTSP URL (e.g. 192.168.1.67:8080)"
+            />
+            <button class="btn btn-primary" id="btn-phone-connect" type="button">Connect Stream</button>
+            <span class="mono">Or open the NetraAI app and tap Connect &amp; Act as CCTV.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Page 3: Detections -->
+      <section id="page-detections" class="page-section">
+        <div class="grid-2">
+          <article class="detector-card">
+            <div class="detector-top">
+              <div>
+                <div class="capability-label">Detector 01</div>
+                <div class="capability-title">Fire &amp; Smoke</div>
+              </div>
+              <button class="switch-btn on" data-model="enable_fire" type="button">ENABLED</button>
+            </div>
+            <p class="capability-desc">
+              Runs custom fire/smoke YOLOv8 weights requiring 3 consecutive frames above confidence threshold.
+            </p>
+          </article>
+
+          <article class="detector-card">
+            <div class="detector-top">
+              <div>
+                <div class="capability-label">Detector 02</div>
+                <div class="capability-title">Crowd Surge</div>
+              </div>
+              <button class="switch-btn on" data-model="enable_crowd" type="button">ENABLED</button>
+            </div>
+            <p class="capability-desc">
+              Counts detected pedestrians in the frame and triggers when occupancy meets or exceeds the Crowd Limit.
+            </p>
+          </article>
+
+          <article class="detector-card">
+            <div class="detector-top">
+              <div>
+                <div class="capability-label">Detector 03</div>
+                <div class="capability-title">Traffic Accident</div>
+              </div>
+              <button class="switch-btn on" data-model="enable_accident" type="button">ENABLED</button>
+            </div>
+            <p class="capability-desc">
+              Requires a detected vehicle overlapping or adjacent to the collision region for 4 consecutive frames (disabled automatically on Local Webcam unless enabled manually).
+            </p>
+          </article>
+
+          <article class="detector-card">
+            <div class="detector-top">
+              <div>
+                <div class="capability-label">Detector 04</div>
+                <div class="capability-title">Flood Risk</div>
+              </div>
+              <button class="switch-btn on" data-model="enable_flood" type="button">ENABLED</button>
+            </div>
+            <p class="capability-desc">
+              Inspects the lower 50% ground region with glare/close-person suppression, 40% noise floor, and 5-frame confirmation at 75%+.
+            </p>
+          </article>
+        </div>
+
+        <div class="slider-panel">
+          <div>
+            <div class="capability-title">Crowd Limit Threshold</div>
+            <p class="capability-desc">Minimum person count required to log a Crowd Surge incident.</p>
+          </div>
+          <div style="display:flex; align-items:center; gap:14px; min-width:260px;">
+            <input id="crowd-slider" type="range" min="2" max="15" step="1" value="7" style="flex:1; accent-color:#4f46e5;" />
+            <strong class="num" id="crowd-slider-val" style="font-size:18px; min-width:28px; text-align:right;">7</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- Page 4: Incident Log -->
+      <section id="page-incidents" class="page-section">
+        <div class="card">
+          <div class="card-header">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="card-title">Incident Log &amp; Operator Audit</span>
+              <span class="tag num" id="incident-count-tag">0</span>
+            </div>
+
+            <div class="filter-row" id="incident-filters">
+              <button class="filter-btn active" data-filter="" type="button">All</button>
+              <button class="filter-btn" data-filter="fire/smoke" type="button">Fire/Smoke</button>
+              <button class="filter-btn" data-filter="crowd" type="button">Crowd</button>
+              <button class="filter-btn" data-filter="accident" type="button">Accident</button>
+              <button class="filter-btn" data-filter="flood" type="button">Flood</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Type</th>
+                  <th>Camera / Source</th>
+                  <th>Timestamp</th>
+                  <th>People</th>
+                  <th>Vehicles</th>
+                  <th>Review Status</th>
+                  <th>Evidence</th>
+                  <th>Operator Actions</th>
+                </tr>
+              </thead>
+              <tbody id="incidents-tbody">
+                <tr>
+                  <td colspan="9" class="empty-state">Loading incident records...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Page 5: Mobile Connect -->
+      <section id="page-mobile" class="page-section">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Browser Camera Pairing (/cam)</span>
+            </div>
+            <div class="card-body">
+              <p class="capability-desc">
+                Connect your phone and laptop to the same Wi-Fi or mobile hotspot, then scan this QR code or open the URL below on your phone to stream without installing anything.
+              </p>
+              <div class="qr-box"><div id="qr-cam"></div></div>
+              <div>
+                <div class="telemetry-key">Browser Camera URL</div>
+                <div class="mono" id="net-cam-url">http://127.0.0.1:8000/cam</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">NetraAI Mobile App Pairing</span>
+            </div>
+            <div class="card-body">
+              <p class="capability-desc">
+                Open the NetraAI mobile app, enter the Server IP below, and tap <strong>Connect &amp; Act as CCTV</strong> or switch to <strong>Monitor &amp; Log</strong>.
+              </p>
+              <div class="qr-box"><div id="qr-app"></div></div>
+              <div style="margin-bottom:10px;">
+                <div class="telemetry-key">Primary Laptop IPv4</div>
+                <div class="mono" id="net-primary-ip" style="font-size:15px; font-weight:700; color:#18181b;">Detecting...</div>
+              </div>
+              <div>
+                <div class="telemetry-key">All Detected Local IPv4 Addresses</div>
+                <div class="mono" id="net-all-ips">--</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Page 6: About -->
+      <section id="page-about" class="page-section">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">About NetraAI</span>
+          </div>
+          <div class="card-body">
+            <p style="font-size:15px; color:#18181b; font-weight:600; margin-bottom:10px;">
+              NetraAI — Real-Time AI Incident Surveillance System
+            </p>
+            <p class="capability-desc" style="margin-bottom:16px; max-width:780px;">
+              Built on FastAPI, SQLAlchemy, OpenCV, and four YOLOv8 detection/classification models (general person &amp; vehicle detection, custom fire/smoke detection, traffic collision detection with vehicle spatial overlap, and ground-plane flood risk estimation), paired with a cross-platform Expo mobile application supporting 1-tap remote CCTV streaming and operator verification.
+            </p>
+            <div style="padding-top:16px; border-top:1px solid var(--border); font-size:14px; color:var(--text);">
+              <strong>Developed by Ajesh Pandey, Hrishav Kumar Satyal &amp; Shruti Singh</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Operator Login Modal -->
+  <div id="login-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="login-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <strong id="login-title">Operator Sign In</strong>
+        <button class="btn btn-sm" id="btn-close-login" type="button">Close</button>
+      </div>
+      <div class="modal-body">
+        <form id="login-form">
+          <div class="form-field">
+            <label for="login-username">Username</label>
+            <input id="login-username" class="input" type="text" placeholder="admin or operator" required />
+          </div>
+          <div class="form-field">
+            <label for="login-password">Password</label>
+            <input id="login-password" class="input" type="password" placeholder="Enter password" required />
+          </div>
+          <div id="login-error" style="color:var(--danger); font-size:12px; margin-bottom:12px; display:none;"></div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-primary" type="submit" style="flex:1;">Sign In</button>
+            <button class="btn" id="btn-fill-demo-creds" type="button">Fill Demo Credentials</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Evidence Lightbox Modal -->
+  <div id="evidence-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ev-modal-title">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <div>
+          <strong id="ev-modal-title">Incident Evidence</strong>
+          <div class="mono" id="ev-modal-meta"></div>
+        </div>
+        <button class="btn btn-sm" id="btn-close-evidence" type="button">Close</button>
+      </div>
+      <div style="background:#18181b; display:flex; justify-content:center;">
+        <img id="ev-modal-img" src="" alt="Full-size evidence snapshot" style="max-width:100%; max-height:76vh; object-fit:contain;" />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = window.location.protocol === "file:" ? "http://127.0.0.1:8000" : "";
+    const apiUrl = (p) => `${API_BASE}${p}`;
+    const TOKEN_KEY = "netraai_auth_token";
+
+    const PAGE_LABELS = {
+      home: "Overview",
+      monitor: "Live Monitor",
+      detections: "Detections",
+      incidents: "Incident Log",
+      mobile: "Mobile Connect",
+      about: "About",
+    };
+
+    const noticeBar = document.getElementById("notice-bar");
+    const breadcrumbCurrent = document.getElementById("breadcrumb-current");
+    const backendStatusText = document.getElementById("backend-status-text");
+    const navOperatorChip = document.getElementById("nav-operator-chip");
+    const navAuthBtn = document.getElementById("nav-auth-btn");
+
+    const liveFeedImg = document.getElementById("live-feed-img");
+    const monitorCornerTag = document.getElementById("monitor-corner-tag");
+    const telSource = document.getElementById("tel-source");
+    const telPeople = document.getElementById("tel-people");
+    const telVehicles = document.getElementById("tel-vehicles");
+    const telFps = document.getElementById("tel-fps");
+    const telFlood = document.getElementById("tel-flood");
+    const btnStopFeed = document.getElementById("btn-stop-feed");
+    const btnTestAlert = document.getElementById("btn-test-alert");
+
+    const phoneConnectInline = document.getElementById("phone-connect-inline");
+    const btnPhoneCctvToggle = document.getElementById("btn-phone-cctv-toggle");
+    const phoneIpInput = document.getElementById("phone-ip-input");
+    const btnPhoneConnect = document.getElementById("btn-phone-connect");
+
+    const crowdSlider = document.getElementById("crowd-slider");
+    const crowdSliderVal = document.getElementById("crowd-slider-val");
+    const incidentsTbody = document.getElementById("incidents-tbody");
+    const incidentCountTag = document.getElementById("incident-count-tag");
+
+    const liveAlertSlide = document.getElementById("live-alert-slide");
+    const liveAlertTitle = document.getElementById("live-alert-title");
+    const liveAlertMeta = document.getElementById("live-alert-meta");
+
+    const loginModal = document.getElementById("login-modal");
+    const loginForm = document.getElementById("login-form");
+    const loginUsername = document.getElementById("login-username");
+    const loginPassword = document.getElementById("login-password");
+    const loginError = document.getElementById("login-error");
+
+    const evidenceModal = document.getElementById("evidence-modal");
+    const evModalImg = document.getElementById("ev-modal-img");
+    const evModalTitle = document.getElementById("ev-modal-title");
+    const evModalMeta = document.getElementById("ev-modal-meta");
+
+    let currentPage = "home";
+    let activeFilter = "";
+    let authToken = localStorage.getItem(TOKEN_KEY) || "";
+    let currentUser = null;
+    let pendingReviewAction = null;
+    let lastSeenAlertId = null;
+    let connectionErrorActive = false;
+    let noticeTimer = null;
+
+    function showNotice(msg, kind = "info") {
+      if (noticeTimer) clearTimeout(noticeTimer);
+      if (!msg) {
+        noticeBar.className = "notice-bar";
+        noticeBar.textContent = "";
+        connectionErrorActive = false;
+        return;
+      }
+      noticeBar.className = `notice-bar ${kind}`;
+      noticeBar.textContent = msg;
+      connectionErrorActive = kind === "error";
+      if (kind === "info") {
+        noticeTimer = setTimeout(() => showNotice("", ""), 4000);
+      }
+    }
+
+    function clearConnectionError() {
+      if (connectionErrorActive) showNotice("", "");
+    }
+
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function formatTime(iso) {
+      if (!iso) return "--";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return escapeHtml(iso);
+      return d.toLocaleString(undefined, {
+        month: "short",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+      });
+    }
+
+    function navigateTo(page) {
+      if (!PAGE_LABELS[page]) return;
+      currentPage = page;
+      breadcrumbCurrent.textContent = PAGE_LABELS[page];
+      document.querySelectorAll(".page-section").forEach((sec) => {
+        sec.classList.toggle("active", sec.id === `page-${page}`);
+      });
+      document.querySelectorAll(".nav-link").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.nav === page);
+      });
+      if (page === "mobile") {
+        loadNetworkInfo();
+      }
+    }
+
+    document.querySelectorAll("[data-nav]").forEach((el) => {
+      el.addEventListener("click", () => navigateTo(el.dataset.nav));
+    });
+
+    function updateAuthUI() {
+      if (currentUser) {
+        navOperatorChip.style.display = "inline-block";
+        navOperatorChip.textContent = `${currentUser.full_name} (${currentUser.role})`;
+        navAuthBtn.textContent = "Sign Out";
+        navAuthBtn.classList.remove("btn-primary");
+      } else {
+        navOperatorChip.style.display = "none";
+        navAuthBtn.textContent = "Sign In";
+        navAuthBtn.classList.add("btn-primary");
+      }
+    }
+
+    async function verifyStoredSession() {
+      if (!authToken) {
+        currentUser = null;
+        updateAuthUI();
+        return;
+      }
+      try {
+        const res = await fetch(apiUrl("/api/auth/me"), {
+          headers: { Authorization: `Bearer ${authToken}` },
+        });
+        if (!res.ok) {
+          authToken = "";
+          localStorage.removeItem(TOKEN_KEY);
+          currentUser = null;
+        } else {
+          currentUser = await res.json();
+        }
+      } catch (_) {}
+      updateAuthUI();
+    }
+
+    function openLoginModal() {
+      loginError.style.display = "none";
+      loginModal.classList.add("open");
+      loginUsername.focus();
+    }
+
+    function closeLoginModal() {
+      loginModal.classList.remove("open");
+    }
+
+    navAuthBtn.addEventListener("click", async () => {
+      if (currentUser) {
+        try {
+          await fetch(apiUrl("/api/auth/logout"), {
+            method: "POST",
+            headers: { Authorization: `Bearer ${authToken}` },
+          });
+        } catch (_) {}
+        authToken = "";
+        currentUser = null;
+        localStorage.removeItem(TOKEN_KEY);
+        updateAuthUI();
+        showNotice("Signed out.", "info");
+      } else {
+        openLoginModal();
+      }
+    });
+
+    document.getElementById("btn-close-login").addEventListener("click", closeLoginModal);
+    document.getElementById("btn-fill-demo-creds").addEventListener("click", () => {
+      loginUsername.value = "admin";
+      loginPassword.value = "admin123";
+    });
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      loginError.style.display = "none";
+      try {
+        const res = await fetch(apiUrl("/api/auth/login"), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            username: loginUsername.value.trim(),
+            password: loginPassword.value,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Sign in failed.");
+        authToken = data.token;
+        currentUser = {
+          username: data.username,
+          full_name: data.full_name,
+          role: data.role,
+        };
+        localStorage.setItem(TOKEN_KEY, authToken);
+        updateAuthUI();
+        closeLoginModal();
+        showNotice(`Signed in as ${currentUser.full_name}.`, "info");
+        if (pendingReviewAction) {
+          const fn = pendingReviewAction;
+          pendingReviewAction = null;
+          fn();
+        }
+      } catch (err) {
+        loginError.textContent = err.message;
+        loginError.style.display = "block";
+      }
+    });
+
+    async function startStream(source, label) {
+      monitorCornerTag.textContent = "CAM-01 · STARTING";
+      monitorCornerTag.classList.remove("live");
+      btnStopFeed.disabled = false;
+      try {
+        const res = await fetch(apiUrl("/api/stream/start"), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            source,
+            label,
+            crowd_threshold: Number(crowdSlider.value),
+            loop: true,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Failed to start stream.");
+        clearConnectionError();
+        showNotice(`Stream connected: ${data.source_label}`, "info");
+        await pollStreamStatus();
+      } catch (err) {
+        monitorCornerTag.textContent = "CAM-01 · IDLE";
+        btnStopFeed.disabled = true;
+        showNotice(err.message, "error");
+      }
+    }
+
+    async function pollStreamStatus() {
+      try {
+        const res = await fetch(apiUrl("/api/stream/status"));
+        if (!res.ok) return;
+        const st = await res.json();
+        clearConnectionError();
+        backendStatusText.textContent = "Backend Connected";
+
+        const isRunning = Boolean(st.running);
+        const isStarting = Boolean(st.starting);
+        const camPrefix = st.mode === "mobile_cctv" ? "CAM-02" : "CAM-01";
+
+        if (isRunning) {
+          monitorCornerTag.textContent = `${camPrefix} · LIVE`;
+          monitorCornerTag.classList.add("live");
+        } else if (isStarting) {
+          monitorCornerTag.textContent = `${camPrefix} · STARTING`;
+          monitorCornerTag.classList.remove("live");
+        } else {
+          monitorCornerTag.textContent = "CAM-01 · IDLE";
+          monitorCornerTag.classList.remove("live");
+        }
+        btnStopFeed.disabled = !(isRunning || isStarting);
+
+        telSource.textContent = (isRunning || isStarting) ? (st.source_label || "Active") : "Idle";
+        telPeople.textContent = st.people_count ?? 0;
+        telVehicles.textContent = st.vehicle_count ?? 0;
+        telFps.textContent = Number(st.fps ?? 0).toFixed(1);
+        telFlood.textContent = `${st.flood_risk ?? 0}%`;
+
+        if (st.crowd_threshold && document.activeElement !== crowdSlider) {
+          crowdSlider.value = st.crowd_threshold;
+          crowdSliderVal.textContent = st.crowd_threshold;
+        }
+
+        document.querySelectorAll(".switch-btn[data-model]").forEach((btn) => {
+          const key = btn.dataset.model;
+          if (typeof st[key] === "boolean") {
+            btn.classList.toggle("on", st[key]);
+            btn.textContent = st[key] ? "ENABLED" : "DISABLED";
+          }
+        });
+
+        if (st.last_alert && st.last_alert.id !== lastSeenAlertId) {
+          if (lastSeenAlertId !== null) {
+            showLiveSlideAlert(st.last_alert);
+          }
+          lastSeenAlertId = st.last_alert.id;
+        }
+
+        if (st.error) {
+          showNotice(st.error, "error");
+        }
+      } catch (_) {
+        backendStatusText.textContent = "Reconnecting...";
+      }
+    }
+
+    function showLiveSlideAlert(inc) {
+      const t = String(inc.incident_type || "Incident").replaceAll("_", " ").toUpperCase();
+      liveAlertTitle.textContent = `${t} DETECTED`;
+      liveAlertMeta.textContent = `${inc.camera_name || inc.video_source || "Camera 01"} | People: ${inc.person_count ?? inc.people_count ?? 0} | Vehicles: ${inc.vehicle_count ?? 0} | ${formatTime(inc.created_at || inc.timestamp)}`;
+      liveAlertSlide.classList.add("open");
+    }
+
+    document.getElementById("btn-dismiss-live-alert").addEventListener("click", () => {
+      liveAlertSlide.classList.remove("open");
+    });
+
+    function getTypeTag(typeStr) {
+      const t = String(typeStr || "").toLowerCase();
+      let cls = "tag";
+      if (t.includes("fire") || t.includes("smoke")) cls = "tag tag-fire";
+      else if (t.includes("crowd")) cls = "tag tag-crowd";
+      else if (t.includes("accident")) cls = "tag tag-accident";
+      else if (t.includes("flood")) cls = "tag tag-flood";
+      return `<span class="${cls}">${escapeHtml(t.replaceAll("_", " "))}</span>`;
+    }
+
+    function getReviewTag(statusStr, reviewedBy) {
+      const s = String(statusStr || "unreviewed").toLowerCase();
+      if (s === "confirmed") {
+        const suffix = reviewedBy ? ` (${escapeHtml(reviewedBy)})` : "";
+        return `<span class="tag tag-confirmed">Confirmed${suffix}</span>`;
+      }
+      if (s === "false_alarm") {
+        const suffix = reviewedBy ? ` (${escapeHtml(reviewedBy)})` : "";
+        return `<span class="tag tag-false">False Alarm${suffix}</span>`;
+      }
+      return `<span class="tag tag-unreviewed">Unreviewed</span>`;
+    }
+
+    async function fetchIncidents() {
+      try {
+        const qs = activeFilter ? `?incident_type=${encodeURIComponent(activeFilter)}` : "";
+        const res = await fetch(apiUrl(`/api/incidents${qs}`));
+        if (!res.ok) return;
+        const rows = await res.json();
+        incidentCountTag.textContent = rows.length;
+
+        if (!rows.length) {
+          incidentsTbody.innerHTML = `
+            <tr>
+              <td colspan="9" class="empty-state">
+                No incidents recorded. All monitored feeds are normal.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        incidentsTbody.innerHTML = rows
+          .map((item) => {
+            const evUrl = escapeHtml(apiUrl(item.evidence_url || `/evidence/${item.screenshot_filename}`));
+            const camName = item.camera_name || item.video_source || "Camera 01";
+            const people = item.person_count ?? item.people_count ?? 0;
+            const timeStr = formatTime(item.created_at || item.timestamp);
+            const metaText = `#${item.id} | ${String(item.incident_type || "").toUpperCase()} | ${camName} | ${timeStr}`;
+
+            return `
+              <tr>
+                <td class="mono num">#${item.id}</td>
+                <td>${getTypeTag(item.incident_type)}</td>
+                <td>${escapeHtml(camName)}</td>
+                <td class="mono">${escapeHtml(timeStr)}</td>
+                <td class="num">${people}</td>
+                <td class="num">${item.vehicle_count}</td>
+                <td>${getReviewTag(item.status, item.reviewed_by)}</td>
+                <td>
+                  <button
+                    class="thumb-btn"
+                    type="button"
+                    data-url="${evUrl}"
+                    data-title="Incident #${item.id} — ${escapeHtml(String(item.incident_type || "").toUpperCase())}"
+                    data-meta="${escapeHtml(metaText)}"
+                  >
+                    <img src="${evUrl}" alt="Evidence #${item.id}" loading="lazy" />
+                  </button>
+                </td>
+                <td>
+                  <div style="display:flex; gap:6px;">
+                    <button class="btn btn-sm review-btn" data-id="${item.id}" data-status="confirmed" type="button">Confirm</button>
+                    <button class="btn btn-sm review-btn" data-id="${item.id}" data-status="false_alarm" type="button">False Alarm</button>
+                    <button class="btn btn-sm btn-danger-outline delete-btn" data-id="${item.id}" type="button">Delete</button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
+      } catch (_) {}
+    }
+
+    async function submitReview(incidentId, statusValue) {
+      if (!currentUser) {
+        pendingReviewAction = () => submitReview(incidentId, statusValue);
+        openLoginModal();
+        return;
+      }
+      try {
+        const res = await fetch(apiUrl(`/api/incidents/${incidentId}/review`), {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${authToken}`,
+          },
+          body: JSON.stringify({
+            status: statusValue,
+            reviewed_by: currentUser.full_name,
+          }),
+        });
+        if (!res.ok) throw new Error("Could not update review status.");
+        await fetchIncidents();
+      } catch (err) {
+        showNotice(err.message, "error");
+      }
+    }
+
+    async function loadDemoFeeds() {
+      try {
+        const res = await fetch(apiUrl("/api/stream/demos"));
+        if (!res.ok) return;
+        const demos = await res.json();
+        if (demos.accident) document.getElementById("btn-traffic-feed").style.display = "inline-flex";
+        if (demos.flood) document.getElementById("btn-flood-feed").style.display = "inline-flex";
+      } catch (_) {}
+    }
+
+    async function loadNetworkInfo() {
+      try {
+        const res = await fetch(apiUrl("/api/network-info"));
+        if (!res.ok) return;
+        const info = await res.json();
+        document.getElementById("net-primary-ip").textContent = info.primary_ip || "127.0.0.1";
+        document.getElementById("net-all-ips").textContent = (info.ips && info.ips.length) ? info.ips.join(", ") : "127.0.0.1";
+        document.getElementById("net-cam-url").textContent = info.cam_url;
+
+        if (typeof QRCode !== "undefined") {
+          const qrCamEl = document.getElementById("qr-cam");
+          const qrAppEl = document.getElementById("qr-app");
+          qrCamEl.innerHTML = "";
+          qrAppEl.innerHTML = "";
+          new QRCode(qrCamEl, { text: info.cam_url, width: 156, height: 156 });
+          new QRCode(qrAppEl, { text: info.app_url, width: 156, height: 156 });
+        }
+      } catch (_) {}
+    }
+
+    // Event bindings
+    document.querySelectorAll(".source-btn[data-source]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        phoneConnectInline.classList.remove("open");
+        startStream(btn.dataset.source, btn.dataset.label);
+      });
+    });
+
+    btnPhoneCctvToggle.addEventListener("click", () => {
+      phoneConnectInline.classList.toggle("open");
+      if (phoneConnectInline.classList.contains("open")) phoneIpInput.focus();
+    });
+
+    btnPhoneConnect.addEventListener("click", () => {
+      const raw = phoneIpInput.value.trim();
+      if (!raw) {
+        showNotice("Enter your phone IP address (e.g. 192.168.1.67:8080).", "error");
+        return;
+      }
+      startStream(raw, "Camera 02 — Phone CCTV");
+    });
+
+    btnStopFeed.addEventListener("click", async () => {
+      btnStopFeed.disabled = true;
+      await fetch(apiUrl("/api/stream/stop"), { method: "POST" }).catch(() => {});
+      await pollStreamStatus();
+      showNotice("Camera stream stopped.", "info");
+    });
+
+    btnTestAlert.addEventListener("click", async () => {
+      btnTestAlert.disabled = true;
+      try {
+        const res = await fetch(apiUrl("/api/stream/test-alert"), { method: "POST" });
+        const inc = await res.json();
+        showLiveSlideAlert(inc);
+        await fetchIncidents();
+      } catch (err) {
+        showNotice(err.message, "error");
+      } finally {
+        btnTestAlert.disabled = false;
+      }
+    });
+
+    document.querySelectorAll(".switch-btn[data-model]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const key = btn.dataset.model;
+        const nextVal = !btn.classList.contains("on");
+        btn.classList.toggle("on", nextVal);
+        btn.textContent = nextVal ? "ENABLED" : "DISABLED";
+        try {
+          const res = await fetch(apiUrl("/api/stream/models"), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ [key]: nextVal }),
+          });
+          if (!res.ok) throw new Error("Could not update detector setting.");
+        } catch (err) {
+          btn.classList.toggle("on", !nextVal);
+          showNotice(err.message, "error");
+        }
+      });
+    });
+
+    crowdSlider.addEventListener("input", () => {
+      crowdSliderVal.textContent = crowdSlider.value;
+    });
+
+    crowdSlider.addEventListener("change", async () => {
+      try {
+        await fetch(apiUrl("/api/settings"), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ crowd_threshold: Number(crowdSlider.value) }),
+        });
+        showNotice(`Crowd Limit updated to ${crowdSlider.value} people.`, "info");
+      } catch (err) {
+        showNotice(err.message, "error");
+      }
+    });
+
+    document.getElementById("incident-filters").addEventListener("click", (e) => {
+      const btn = e.target.closest(".filter-btn");
+      if (!btn) return;
+      activeFilter = btn.dataset.filter || "";
+      document.querySelectorAll(".filter-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      fetchIncidents();
+    });
+
+    incidentsTbody.addEventListener("click", async (e) => {
+      const thumb = e.target.closest(".thumb-btn");
+      if (thumb) {
+        evModalImg.src = thumb.dataset.url;
+        evModalTitle.textContent = thumb.dataset.title;
+        evModalMeta.textContent = thumb.dataset.meta;
+        evidenceModal.classList.add("open");
+        return;
+      }
+
+      const revBtn = e.target.closest(".review-btn");
+      if (revBtn) {
+        submitReview(revBtn.dataset.id, revBtn.dataset.status);
+        return;
+      }
+
+      const delBtn = e.target.closest(".delete-btn");
+      if (delBtn) {
+        delBtn.disabled = true;
+        try {
+          await fetch(apiUrl(`/api/incidents/${delBtn.dataset.id}`), { method: "DELETE" });
+          await fetchIncidents();
+        } catch (_) {
+          delBtn.disabled = false;
+        }
+      }
+    });
+
+    function closeEvidenceModal() {
+      evidenceModal.classList.remove("open");
+      evModalImg.src = "";
+    }
+
+    document.getElementById("btn-close-evidence").addEventListener("click", closeEvidenceModal);
+    evidenceModal.addEventListener("click", (e) => {
+      if (e.target === evidenceModal) closeEvidenceModal();
+    });
+
+    // Live WebSocket alerts
+    function connectWebSocket() {
+      const wsBase = (API_BASE || window.location.origin).replace(/^http/i, "ws");
+      try {
+        const ws = new WebSocket(`${wsBase}/ws/alerts`);
+        ws.onmessage = (event) => {
+          try {
+            const payload = JSON.parse(event.data);
+            if (payload && payload.id) {
+              if (payload.id !== lastSeenAlertId && payload.status === "unreviewed") {
+                lastSeenAlertId = payload.id;
+                showLiveSlideAlert(payload);
+              }
+              fetchIncidents();
+            }
+          } catch (_) {}
+        };
+        ws.onclose = () => setTimeout(connectWebSocket, 3000);
+      } catch (_) {}
+    }
+
+    liveFeedImg.src = apiUrl("/api/stream/feed");
+    verifyStoredSession();
+    loadDemoFeeds();
+    pollStreamStatus();
+    fetchIncidents();
+    connectWebSocket();
+    setInterval(pollStreamStatus, 1800);
+    setInterval(fetchIncidents, 4000);
+  </script>
+</body>
+</html>
